@@ -2,7 +2,11 @@ package org.denktask.allocation;
 
 import java.util.Arrays;
 
-/** Hoşlanmama puanlarını, her üyenin iş listesi üzerindeki ortalaması aynı olacak şekilde ölçekler. */
+/**
+ * Hoşlanmama puanlarını, her üyenin verilen listedeki ortalaması aynı olacak şekilde ölçekler.
+ * Gerçek tercih verisinde liste görev türleridir (her tür bir kez): önce ölçeklenir, sonra
+ * işlerin tekrarlarına aynı puan kopyalanır.
+ */
 public final class Normalizer {
     public static final double TARGET_MEAN = 3.0;
 
