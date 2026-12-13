@@ -1,20 +1,22 @@
 ﻿{
-  "week": 1,
+  "householdName": "Moda Evi",
+  "dateRange": "12–18 EKİM 2026",
+  "weekLabel": "12–18 Ekim 2026",
+  "pageNumber": "01",
   "members": [
-    { "id": 1, "name": "Ada", "load": 24.0 },
-    { "id": 2, "name": "Can", "load": 22.5 },
-    { "id": 3, "name": "Ece", "load": 23.0 }
+    { "id": 1, "name": "Ada", "load": 8 },
+    { "id": 2, "name": "Can", "load": 7 },
+    { "id": 3, "name": "Ece", "load": 8 }
   ],
   "assignments": [
-    { "id": 11, "chore": "Bulaşık", "memberId": 1, "dueDate": "2027-01-10", "status": "PENDING", "effort": 3 },
-    { "id": 12, "chore": "Ortak öğün yemek hazırlığı", "memberId": 1, "dueDate": "2027-01-08", "status": "CONFIRMED", "effort": 4 },
-    { "id": 13, "chore": "Çöp çıkarma", "memberId": 1, "dueDate": "2027-01-09", "status": "MARKED", "effort": 2 },
-    { "id": 14, "chore": "Salon ve koridor süpürme", "memberId": 2, "dueDate": "2027-01-09", "status": "CONFIRMED", "effort": 3 },
-    { "id": 15, "chore": "Banyo ve lavabo temizliği", "memberId": 2, "dueDate": "2027-01-10", "status": "PENDING", "effort": 4 },
-    { "id": 16, "chore": "Geri dönüşüm ayırma ve atma", "memberId": 2, "dueDate": "2027-01-10", "status": "PENDING", "effort": 2 },
-    { "id": 17, "chore": "Mutfak tezgâhı ve ocak temizliği", "memberId": 3, "dueDate": "2027-01-08", "status": "MARKED", "effort": 3 },
-    { "id": 18, "chore": "Zemin silme (paspas)", "memberId": 3, "dueDate": "2027-01-10", "status": "PENDING", "effort": 4 },
-    { "id": 19, "chore": "Ortak market alışverişi", "memberId": 3, "dueDate": "2027-01-09", "status": "CONFIRMED", "effort": 3 },
-    { "id": 20, "chore": "Yemek masası kurma ve toplama", "memberId": 1, "dueDate": "2027-01-10", "status": "PENDING", "effort": 2 }
+    { "id": 101, "chore": "Mutfak temizliği", "memberId": 1, "dueDate": "Pazartesi, 12 Ekim", "status": "CONFIRMED", "effort": 2 },
+    { "id": 102, "chore": "Banyo temizliği", "memberId": 2, "dueDate": "Salı, 13 Ekim", "status": "MARKED", "effort": 3, "completedByName": "Can" },
+    { "id": 103, "chore": "Çöpleri çıkarma", "memberId": 3, "dueDate": "Çarşamba, 14 Ekim", "status": "CONFIRMED", "effort": 1 },
+    { "id": 104, "chore": "Ortak alanı süpürme", "memberId": 1, "dueDate": "Perşembe, 15 Ekim", "status": "PENDING", "effort": 3 },
+    { "id": 105, "chore": "Market alışverişi", "memberId": 2, "dueDate": "Cuma, 16 Ekim", "status": "PENDING", "effort": 2 },
+    { "id": 106, "chore": "Yerleri silme", "memberId": 3, "dueDate": "Cumartesi, 17 Ekim", "status": "PENDING", "effort": 3 },
+    { "id": 107, "chore": "Bulaşık makinesi boşaltma", "memberId": 1, "dueDate": "Pazar, 18 Ekim", "status": "CONFIRMED", "effort": 3 },
+    { "id": 108, "chore": "Balkon düzenleme", "memberId": 2, "dueDate": "Pazar, 18 Ekim", "status": "CONFIRMED", "effort": 2 },
+    { "id": 109, "chore": "Geri dönüşüm kutuları", "memberId": 3, "dueDate": "Pazar, 18 Ekim", "status": "CONFIRMED", "effort": 4 }
   ]
 }

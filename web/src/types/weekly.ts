@@ -12,11 +12,15 @@ export interface Assignment {
   memberId: number;
   dueDate: string;
   status: AssignmentStatus;
-  effort?: number;
+  effort: number;
+  completedByName?: string;
 }
 
 export interface WeeklyData {
-  week: number;
+  householdName: string;
+  dateRange: string;
+  weekLabel: string;
+  pageNumber: string;
   members: Member[];
   assignments: Assignment[];
 }

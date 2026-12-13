@@ -8,68 +8,49 @@ interface ChoreCardProps {
   onConfirm: (id: number) => void;
 }
 
-const STATUS_LABELS: Record<Assignment['status'], string> = {
-  PENDING: 'Bekliyor',
-  MARKED: 'Onay Bekliyor',
-  CONFIRMED: 'Onaylandı',
+const STATUS_BADGE: Record<Assignment['status'], string> = {
+  CONFIRMED: 'Tamamlandı',
+  MARKED: 'Onay bekliyor',
+  PENDING: 'Sıradaki görev',
 };
 
-export function ChoreCard({
-  assignment,
-  assigneeName,
-  activeUserId,
-  onMarkDone,
-  onConfirm,
-}: ChoreCardProps) {
+export function ChoreCard({ assignment, assigneeName, activeUserId, onMarkDone, onConfirm }: ChoreCardProps) {
   const isOwner = assignment.memberId === activeUserId;
 
+  const getFooterHint = () => {
+    if (assignment.status === 'CONFIRMED') return 'Hane tarafından onaylandı';
+    if (assignment.status === 'MARKED') return `${assignment.completedByName ?? assigneeName} tamamladı`;
+    return isOwner ? 'Bu hafta sana atandı' : 'Bu hafta planlandı';
+  };
+
   return (
-    <article className={`chore-card chore-card--${assignment.status.toLowerCase()}`}>
-      <div className="chore-main">
-        <div className="chore-title-row">
-          <h3 className="chore-title">{assignment.chore}</h3>
-          <span className={`status-badge status-badge--${assignment.status.toLowerCase()}`}>
-            {STATUS_LABELS[assignment.status]}
-          </span>
-        </div>
-        <div className="chore-meta">
-          <span>Sorumlu: <strong>{assigneeName}</strong></span>
-          <span>Son tarih: {assignment.dueDate}</span>
-          {assignment.effort !== undefined && <span>Efor: {assignment.effort}/5</span>}
-        </div>
+    <article className="task-card">
+      <div className="task-card-top">
+        <span className="task-assignee">{assigneeName}</span>
+        <span className="task-badge">{STATUS_BADGE[assignment.status]}</span>
       </div>
-
-      <div className="chore-actions">
-        {assignment.status === 'PENDING' && isOwner && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => onMarkDone(assignment.id)}
-          >
-            Tamamlandı İşaretle
-          </button>
-        )}
-
-        {assignment.status === 'PENDING' && !isOwner && (
-          <span className="action-note">{assigneeName} bekleniyor</span>
-        )}
-
-        {assignment.status === 'MARKED' && !isOwner && (
-          <button
-            type="button"
-            className="btn btn-confirm"
-            onClick={() => onConfirm(assignment.id)}
-          >
-            Yapıldığını Onayla
-          </button>
-        )}
-
-        {assignment.status === 'MARKED' && isOwner && (
-          <span className="action-note">Başka üyenin onayı bekleniyor</span>
-        )}
-
+      <div className="task-card-body">
+        <h3 className="task-title">{assignment.chore}</h3>
+        <p className="task-meta">{assignment.effort} puan · {assignment.dueDate}</p>
+      </div>
+      <div className="task-card-footer">
+        <span className="task-hint">{getFooterHint()}</span>
         {assignment.status === 'CONFIRMED' && (
-          <span className="action-done">✓ Çift onayla tamamlandı</span>
+          <button type="button" className="btn-outline" disabled>Tamamlandı</button>
+        )}
+        {assignment.status === 'MARKED' && (
+          isOwner ? (
+            <button type="button" className="btn-outline" disabled>Onay bekleniyor</button>
+          ) : (
+            <button type="button" className="btn-solid" onClick={() => onConfirm(assignment.id)}>Onayla</button>
+          )
+        )}
+        {assignment.status === 'PENDING' && (
+          isOwner ? (
+            <button type="button" className="btn-solid" onClick={() => onMarkDone(assignment.id)}>Tamamlandı</button>
+          ) : (
+            <button type="button" className="btn-outline" disabled>Tamamlandı</button>
+          )
         )}
       </div>
     </article>

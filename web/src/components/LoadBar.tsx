@@ -2,41 +2,31 @@
 
 interface LoadBarProps {
   member: Member;
-  maxLoad: number;
   completedCount: number;
   totalCount: number;
   isSelected: boolean;
   onSelect: () => void;
 }
 
-export function LoadBar({
-  member,
-  maxLoad,
-  completedCount,
-  totalCount,
-  isSelected,
-  onSelect,
-}: LoadBarProps) {
-  const ratio = maxLoad > 0 ? Math.min(100, Math.round((member.load / maxLoad) * 100)) : 0;
+export function LoadBar({ member, completedCount, totalCount, isSelected, onSelect }: LoadBarProps) {
+  const ratio = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
     <button
       type="button"
-      className={`load-card ${isSelected ? 'load-card--active' : ''}`}
+      className={`member-card ${isSelected ? 'member-card--selected' : ''}`}
       onClick={onSelect}
+      aria-pressed={isSelected}
     >
-      <div className="load-card-top">
-        <span className="member-name">{member.name}</span>
-        <span className="member-load">{member.load.toFixed(1)} puan</span>
+      <div className="member-card-top">
+        <span className="member-card-name">{member.name}</span>
+        <span className="member-card-points">{member.load} puan</span>
       </div>
-      <div className="load-track" aria-hidden="true">
-        <div className="load-fill" style={{ width: `${ratio}%` }} />
+      <div className="progress-track" aria-hidden="true">
+        <div className="progress-fill" style={{ width: `${ratio}%` }} />
       </div>
-      <div className="load-card-bottom">
-        <span>
-          {completedCount}/{totalCount} iş tamamlandı
-        </span>
-        <span className="filter-hint">{isSelected ? 'Filtre açık' : 'Filtrele'}</span>
+      <div className="member-card-bottom">
+        <span>{completedCount} / {totalCount} görev tamamlandı</span>
       </div>
     </button>
   );

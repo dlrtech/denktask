@@ -5,23 +5,19 @@ import { Navbar } from '../components/Navbar';
 import { LoadBar } from '../components/LoadBar';
 import { ChoreCard } from '../components/ChoreCard';
 
-type ViewMode = 'normal' | 'empty' | 'error';
-
+type FilterTab = 'all' | 'mine';
 const initialData = rawWeekData as WeeklyData;
 
 export function WeeklyTasks() {
   const [assignments, setAssignments] = useState<Assignment[]>(initialData.assignments);
   const [activeUserId, setActiveUserId] = useState<number>(initialData.members[0]?.id ?? 1);
+  const [filterTab, setFilterTab] = useState<FilterTab>('all');
   const [selectedMemberFilter, setSelectedMemberFilter] = useState<number | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>('normal');
+  const [showAllRows, setShowAllRows] = useState<boolean>(false);
+  const [weekOffset, setWeekOffset] = useState<number>(0);
 
   const members = initialData.members;
   const activeUser = members.find((m) => m.id === activeUserId) ?? members[0];
-
-  const maxLoad = useMemo(
-    () => Math.max(...members.map((m) => m.load), 1),
-    [members]
-  );
 
   const memberNameById = useMemo(() => {
     const map = new Map<number, string>();
@@ -29,17 +25,32 @@ export function WeeklyTasks() {
     return map;
   }, [members]);
 
-  const displayedAssignments = useMemo(() => {
-    if (viewMode === 'empty') return [];
-    if (selectedMemberFilter === null) return assignments;
-    return assignments.filter((a) => a.memberId === selectedMemberFilter);
-  }, [assignments, selectedMemberFilter, viewMode]);
+  const myTasksCount = useMemo(
+    () => assignments.filter((a) => a.memberId === activeUserId).length,
+    [assignments, activeUserId]
+  );
+
+  const filteredAssignments = useMemo(() => {
+    if (filterTab === 'mine') return assignments.filter((a) => a.memberId === activeUserId);
+    if (selectedMemberFilter !== null) return assignments.filter((a) => a.memberId === selectedMemberFilter);
+    return assignments;
+  }, [assignments, filterTab, activeUserId, selectedMemberFilter]);
+
+  const visibleAssignments = useMemo(() => {
+    if (showAllRows || filterTab === 'mine' || selectedMemberFilter !== null) return filteredAssignments;
+    return filteredAssignments.slice(0, 6);
+  }, [filteredAssignments, showAllRows, filterTab, selectedMemberFilter]);
+
+  const remainingCount = filteredAssignments.length - visibleAssignments.length;
+  const totalCompleted = useMemo(() => assignments.filter((a) => a.status === 'CONFIRMED').length, [assignments]);
+  const totalPoints = useMemo(() => members.reduce((sum, m) => sum + m.load, 0), [members]);
+  const avgPoints = (totalPoints / Math.max(members.length, 1)).toFixed(1).replace('.', ',');
 
   const handleMarkDone = (id: number) => {
     setAssignments((prev) =>
       prev.map((item) =>
         item.id === id && item.status === 'PENDING'
-          ? { ...item, status: 'MARKED' }
+          ? { ...item, status: 'MARKED', completedByName: activeUser?.name }
           : item
       )
     );
@@ -47,151 +58,121 @@ export function WeeklyTasks() {
 
   const handleConfirm = (id: number) => {
     setAssignments((prev) =>
-      prev.map((item) => {
-        if (item.id === id && item.status === 'MARKED' && item.memberId !== activeUserId) {
-          return { ...item, status: 'CONFIRMED' };
-        }
-        return item;
-      })
+      prev.map((item) =>
+        item.id === id && item.status === 'MARKED' && item.memberId !== activeUserId
+          ? { ...item, status: 'CONFIRMED' }
+          : item
+      )
     );
   };
 
-  const handleResetDemo = () => {
-    setAssignments(initialData.assignments);
-    setSelectedMemberFilter(null);
-    setViewMode('normal');
-  };
-
   return (
-    <div className="app-shell">
-      <Navbar week={initialData.week} activeUserName={activeUser?.name ?? 'Ada'} />
-
-      <main className="container">
-        <section className="toolbar" aria-label="Demo kontrolleri">
-          <div className="user-switcher">
-            <label htmlFor="active-user-select">Görünüm (Kimin gözünden?):</label>
-            <select
-              id="active-user-select"
-              value={activeUserId}
-              onChange={(e) => setActiveUserId(Number(e.target.value))}
-            >
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
+    <div className="page-shell">
+      <Navbar
+        householdName={initialData.householdName}
+        members={members}
+        activeUserId={activeUserId}
+        onChangeActiveUser={setActiveUserId}
+      />
+      <main className="main-container">
+        <section className="hero-header">
+          <div className="eyebrow">
+            {initialData.householdName.toUpperCase()} /{' '}
+            {weekOffset === 0 ? initialData.dateRange : weekOffset < 0 ? '5–11 EKİM 2026' : '19–25 EKİM 2026'}
           </div>
-
-          <div className="state-toggles">
-            <button
-              type="button"
-              className={`chip ${viewMode === 'normal' ? 'chip--active' : ''}`}
-              onClick={() => setViewMode('normal')}
-            >
-              Normal Hafta
-            </button>
-            <button
-              type="button"
-              className={`chip ${viewMode === 'empty' ? 'chip--active' : ''}`}
-              onClick={() => setViewMode('empty')}
-            >
-              Boş Hafta Testi
-            </button>
-            <button
-              type="button"
-              className={`chip ${viewMode === 'error' ? 'chip--active' : ''}`}
-              onClick={() => setViewMode('error')}
-            >
-              Hata Testi
-            </button>
-            <button type="button" className="chip chip--ghost" onClick={handleResetDemo}>
-              Sıfırla
-            </button>
-          </div>
+          <h1 className="page-title">Bu Haftanın Görevleri</h1>
+          <p className="page-subtitle">Herkesin katkısı görünür, evin dengesi yerinde.</p>
         </section>
 
-        <section className="section">
-          <div className="section-header">
-            <h2 className="section-title">Hane Üyeleri ve Haftalık Yük Dengesi</h2>
-            {selectedMemberFilter !== null && (
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => setSelectedMemberFilter(null)}
-              >
-                Tüm üyeleri göster
-              </button>
-            )}
-          </div>
-
-          <div className="load-grid">
-            {members.map((member) => {
-              const memberItems = assignments.filter((a) => a.memberId === member.id);
-              const doneItems = memberItems.filter((a) => a.status === 'CONFIRMED').length;
-
-              return (
-                <LoadBar
-                  key={member.id}
-                  member={member}
-                  maxLoad={maxLoad}
-                  completedCount={doneItems}
-                  totalCount={memberItems.length}
-                  isSelected={selectedMemberFilter === member.id}
-                  onSelect={() =>
-                    setSelectedMemberFilter((prev) =>
-                      prev === member.id ? null : member.id
-                    )
-                  }
-                />
-              );
-            })}
-          </div>
+        <section className="member-grid" aria-label="Hane üyeleri iş yükü">
+          {members.map((member) => {
+            const memberItems = assignments.filter((a) => a.memberId === member.id);
+            const doneItems = memberItems.filter((a) => a.status === 'CONFIRMED').length;
+            return (
+              <LoadBar
+                key={member.id}
+                member={member}
+                completedCount={doneItems}
+                totalCount={memberItems.length}
+                isSelected={filterTab === 'all' && selectedMemberFilter === member.id}
+                onSelect={() => {
+                  setFilterTab('all');
+                  setSelectedMemberFilter((prev) => (prev === member.id ? null : member.id));
+                }}
+              />
+            );
+          })}
         </section>
 
-        <section className="section">
-          <div className="section-header">
-            <h2 className="section-title">
-              Bu Haftanın Görevleri
-              {selectedMemberFilter !== null &&
-                ` — ${memberNameById.get(selectedMemberFilter)}`}
-            </h2>
-            <span className="count-pill">{displayedAssignments.length} görev</span>
-          </div>
-
-          {viewMode === 'error' ? (
-            <div className="state-box state-box--error" role="alert">
-              <h3>Görev listesi yüklenemedi</h3>
-              <p>Sunucu bağlantısı geçici olarak kurulamadı. Lütfen tekrar deneyin.</p>
+        <section className="tasks-section">
+          <div className="tasks-toolbar">
+            <h2 className="section-heading">Haftalık görevler</h2>
+            <div className="filter-group">
               <button
                 type="button"
-                className="btn btn-primary"
-                onClick={() => setViewMode('normal')}
+                className={`pill-btn ${filterTab === 'all' ? 'pill-btn--active' : ''}`}
+                onClick={() => { setFilterTab('all'); setSelectedMemberFilter(null); }}
               >
-                Tekrar Dene
+                Tümü ({assignments.length})
+              </button>
+              <button
+                type="button"
+                className={`pill-btn ${filterTab === 'mine' ? 'pill-btn--active' : ''}`}
+                onClick={() => { setFilterTab('mine'); setSelectedMemberFilter(null); }}
+              >
+                Benim görevlerim ({myTasksCount})
+              </button>
+              <button type="button" className="pill-btn" onClick={() => setWeekOffset((w) => w - 1)}>
+                Önceki hafta
+              </button>
+              <button type="button" className="pill-btn" onClick={() => setWeekOffset((w) => w + 1)}>
+                Sonraki hafta
               </button>
             </div>
-          ) : displayedAssignments.length === 0 ? (
-            <div className="state-box">
-              <h3>Bu hafta için atanmış görev bulunmuyor</h3>
-              <p>Yeni dönem dağıtımı başlatıldığında haftalık işler burada görünecektir.</p>
-            </div>
-          ) : (
-            <div className="chore-list">
-              {displayedAssignments.map((item) => (
-                <ChoreCard
-                  key={item.id}
-                  assignment={item}
-                  assigneeName={memberNameById.get(item.memberId) ?? 'Bilinmiyor'}
-                  activeUserId={activeUserId}
-                  onMarkDone={handleMarkDone}
-                  onConfirm={handleConfirm}
-                />
-              ))}
+          </div>
+
+          <div className="task-grid">
+            {visibleAssignments.map((item) => (
+              <ChoreCard
+                key={item.id}
+                assignment={item}
+                assigneeName={memberNameById.get(item.memberId) ?? 'Üye'}
+                activeUserId={activeUserId}
+                onMarkDone={handleMarkDone}
+                onConfirm={handleConfirm}
+              />
+            ))}
+          </div>
+
+          {remainingCount > 0 && (
+            <div className="show-more-row">
+              <span>{visibleAssignments.length} / {filteredAssignments.length} görev gösteriliyor · </span>
+              <button type="button" className="text-link-btn" onClick={() => setShowAllRows(true)}>
+                Diğer {remainingCount} görevi göster
+              </button>
             </div>
           )}
+
+          {showAllRows && filteredAssignments.length > 6 && (
+            <div className="show-more-row">
+              <button type="button" className="text-link-btn" onClick={() => setShowAllRows(false)}>
+                Daha az göster (6 görev)
+              </button>
+            </div>
+          )}
+
+          <div className="summary-strip">
+            <strong>{totalCompleted} / {assignments.length} görev tamamlandı</strong>
+            <span>Toplam {totalPoints} puan · Kişi başına ortalama {avgPoints} puan</span>
+          </div>
         </section>
       </main>
+      <footer className="page-footer">
+        <div className="footer-inner">
+          <span>DenkTask · Birlikte yaşamanın dengesi</span>
+          <span>{initialData.householdName} &nbsp;/&nbsp; {initialData.pageNumber}</span>
+        </div>
+      </footer>
     </div>
   );
 }
