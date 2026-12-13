@@ -1,0 +1,20 @@
+﻿{
+  "week": 1,
+  "members": [
+    { "id": 1, "name": "Ada", "load": 24.0 },
+    { "id": 2, "name": "Can", "load": 22.5 },
+    { "id": 3, "name": "Ece", "load": 23.0 }
+  ],
+  "assignments": [
+    { "id": 11, "chore": "Bulaşık", "memberId": 1, "dueDate": "2027-01-10", "status": "PENDING", "effort": 3 },
+    { "id": 12, "chore": "Ortak öğün yemek hazırlığı", "memberId": 1, "dueDate": "2027-01-08", "status": "CONFIRMED", "effort": 4 },
+    { "id": 13, "chore": "Çöp çıkarma", "memberId": 1, "dueDate": "2027-01-09", "status": "MARKED", "effort": 2 },
+    { "id": 14, "chore": "Salon ve koridor süpürme", "memberId": 2, "dueDate": "2027-01-09", "status": "CONFIRMED", "effort": 3 },
+    { "id": 15, "chore": "Banyo ve lavabo temizliği", "memberId": 2, "dueDate": "2027-01-10", "status": "PENDING", "effort": 4 },
+    { "id": 16, "chore": "Geri dönüşüm ayırma ve atma", "memberId": 2, "dueDate": "2027-01-10", "status": "PENDING", "effort": 2 },
+    { "id": 17, "chore": "Mutfak tezgâhı ve ocak temizliği", "memberId": 3, "dueDate": "2027-01-08", "status": "MARKED", "effort": 3 },
+    { "id": 18, "chore": "Zemin silme (paspas)", "memberId": 3, "dueDate": "2027-01-10", "status": "PENDING", "effort": 4 },
+    { "id": 19, "chore": "Ortak market alışverişi", "memberId": 3, "dueDate": "2027-01-09", "status": "CONFIRMED", "effort": 3 },
+    { "id": 20, "chore": "Yemek masası kurma ve toplama", "memberId": 1, "dueDate": "2027-01-10", "status": "PENDING", "effort": 2 }
+  ]
+}

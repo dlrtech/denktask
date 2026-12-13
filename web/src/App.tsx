@@ -1,9 +1,7 @@
-function App() {
-  return (
-    <main>
-      <h1>DenkTask</h1>
-    </main>
-  )
+﻿import { WeeklyTasks } from './pages/WeeklyTasks';
+
+export function App() {
+  return <WeeklyTasks />;
 }
 
-export default App
+export default App;
