@@ -18,6 +18,26 @@ import java.util.Random;
 public class Main {
 
     public static void main(String[] args) throws IOException {
+        if (args.length == 0 || args[0].equals("example")) {
+            legacyExample();
+            return;
+        }
+        SimulationConfig config = SimulationConfig.parse(args);
+        ExperimentRunner.Stats stats = ExperimentRunner.run(config);
+        List<String> errors = CsvValidator.validate(config.outDir(), stats);
+        ManifestWriter.write(config, args, stats, errors);
+        System.out.println("Koşul sayısı: " + config.conditions() + ", tekrar: " + config.replicates()
+                + ", haftalık satır: " + stats.weeklyRows() + ", özet satır: " + stats.summaryRows());
+        System.out.println("Çıktı dizini: " + config.outDir());
+        if (!errors.isEmpty()) {
+            errors.forEach(System.err::println);
+            System.exit(1);
+        }
+        System.out.println("CSV doğrulaması geçti.");
+    }
+
+    /** İlk prototip: seed=42, 3 kişi × 10 iş × 4 hafta; davranışı değiştirilmedi. */
+    private static void legacyExample() throws IOException {
         int members = 3;
         int chores = 10;
         int weeks = 4;
