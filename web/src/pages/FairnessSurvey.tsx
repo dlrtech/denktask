@@ -8,13 +8,21 @@ const QUESTIONS = [
 ];
 
 export function FairnessSurvey() {
-  const [answers, setAnswers] = useState<number[]>([5, 4, 6, 5]);
+  const [answers, setAnswers] = useState<(number | null)[]>([null, null, null, null]);
   const [comment, setComment] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  const answeredCount = answers.filter((v) => v !== null).length;
+  const allAnswered = answeredCount === QUESTIONS.length;
 
   const setAnswer = (qIdx: number, score: number) => {
     setSubmitted(false);
     setAnswers((prev) => prev.map((v, i) => (i === qIdx ? score : v)));
+  };
+
+  const handleSubmit = () => {
+    if (!allAnswered) return;
+    setSubmitted(true);
   };
 
   return (
@@ -41,6 +49,7 @@ export function FairnessSurvey() {
                     <button
                       key={n}
                       type="button"
+                      aria-pressed={answers[idx] === n}
                       className={`rating-box ${answers[idx] === n ? 'rating-box--active' : ''}`}
                       onClick={() => setAnswer(idx, n)}
                     >
@@ -64,10 +73,18 @@ export function FairnessSurvey() {
 
             <div className="panel-header-row" style={{ marginTop: '0.5rem' }}>
               <span className="muted-meta">
-                {submitted ? '✓ Yanıtların kaydedildi, teşekkürler!' : '4 sorunun tamamı yanıtlandı.'}
+                {submitted
+                  ? '✓ Yanıtların anonim olarak kaydedildi, teşekkürler!'
+                  : `${answeredCount} / ${QUESTIONS.length} soru yanıtlandı.`}
               </span>
-              <button type="button" className="btn-solid" onClick={() => setSubmitted(true)}>
-                Anketi Gönder
+              <button
+                type="button"
+                className="btn-solid"
+                disabled={!allAnswered || submitted}
+                style={{ opacity: !allAnswered || submitted ? 0.45 : 1, cursor: !allAnswered || submitted ? 'not-allowed' : 'pointer' }}
+                onClick={handleSubmit}
+              >
+                {submitted ? 'Gönderildi' : 'Anketi Gönder'}
               </button>
             </div>
           </div>
@@ -85,9 +102,9 @@ export function FairnessSurvey() {
           </section>
 
           <section className="panel-card">
-            <h2 className="panel-title">Bir puandan fazlası</h2>
+            <h2 className="panel-title">Gizlilik ve kullanım</h2>
             <p className="muted-meta">
-              Sonuçlar haftalık hane değerlendirmesinde birlikte ele alınır. Lütfen yalnızca bu haftayı düşünerek yanıtla.
+              Yanıtların anonimleştirilerek yalnızca bilimsel araştırma kapsamında haftalık adalet ve iş bölümü analizi için değerlendirilir; bireysel yanıtların diğer ev arkadaşlarınla paylaşılmaz.
             </p>
           </section>
         </div>

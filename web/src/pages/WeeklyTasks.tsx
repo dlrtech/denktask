@@ -16,16 +16,27 @@ export function WeeklyTasks({ activeUserId }: WeeklyTasksProps) {
   const [filterTab, setFilterTab] = useState<FilterTab>('all');
   const [selectedMemberFilter, setSelectedMemberFilter] = useState<number | null>(null);
   const [showAllRows, setShowAllRows] = useState<boolean>(false);
-  const [weekOffset, setWeekOffset] = useState<number>(0);
 
-  const members = initialData.members;
-  const activeUser = members.find((m) => m.id === activeUserId) ?? members[0];
+  const membersWithComputedLoad = useMemo(
+    () =>
+      initialData.members.map((m) => ({
+        ...m,
+                load: assignments
+          .filter((a) => a.memberId === m.id)
+          .reduce((sum, a) => sum + a.effort, 0),
+
+      })),
+    [assignments]
+  );
+
+  const activeUser =
+    membersWithComputedLoad.find((m) => m.id === activeUserId) ?? membersWithComputedLoad[0];
 
   const memberNameById = useMemo(() => {
     const map = new Map<number, string>();
-    members.forEach((m) => map.set(m.id, m.name));
+    membersWithComputedLoad.forEach((m) => map.set(m.id, m.name));
     return map;
-  }, [members]);
+  }, [membersWithComputedLoad]);
 
   const myTasksCount = useMemo(
     () => assignments.filter((a) => a.memberId === activeUserId).length,
@@ -45,8 +56,11 @@ export function WeeklyTasks({ activeUserId }: WeeklyTasksProps) {
 
   const remainingCount = filteredAssignments.length - visibleAssignments.length;
   const totalCompleted = useMemo(() => assignments.filter((a) => a.status === 'CONFIRMED').length, [assignments]);
-  const totalPoints = useMemo(() => members.reduce((sum, m) => sum + m.load, 0), [members]);
-  const avgPoints = (totalPoints / Math.max(members.length, 1)).toFixed(1).replace('.', ',');
+  const totalPoints = useMemo(
+    () => membersWithComputedLoad.reduce((sum, m) => sum + m.load, 0),
+    [membersWithComputedLoad]
+  );
+  const avgPoints = (totalPoints / Math.max(membersWithComputedLoad.length, 1)).toFixed(1).replace('.', ',');
 
   const handleMarkDone = (id: number) => {
     setAssignments((prev) =>
@@ -72,15 +86,14 @@ export function WeeklyTasks({ activeUserId }: WeeklyTasksProps) {
     <main className="main-container">
       <section className="hero-header">
         <div className="eyebrow">
-          {initialData.householdName.toUpperCase()} /{' '}
-          {weekOffset === 0 ? initialData.dateRange : weekOffset < 0 ? '5–11 EKİM 2026' : '19–25 EKİM 2026'}
+          {initialData.householdName.toUpperCase()} / {initialData.dateRange}
         </div>
         <h1 className="page-title">Bu Haftanın Görevleri</h1>
         <p className="page-subtitle">Herkesin katkısı görünür, evin dengesi yerinde.</p>
       </section>
 
       <section className="member-grid" aria-label="Hane üyeleri iş yükü">
-        {members.map((member) => {
+        {membersWithComputedLoad.map((member) => {
           const memberItems = assignments.filter((a) => a.memberId === member.id);
           const doneItems = memberItems.filter((a) => a.status === 'CONFIRMED').length;
           return (
@@ -116,12 +129,6 @@ export function WeeklyTasks({ activeUserId }: WeeklyTasksProps) {
               onClick={() => { setFilterTab('mine'); setSelectedMemberFilter(null); }}
             >
               Benim görevlerim ({myTasksCount})
-            </button>
-            <button type="button" className="pill-btn" onClick={() => setWeekOffset((w) => w - 1)}>
-              Önceki hafta
-            </button>
-            <button type="button" className="pill-btn" onClick={() => setWeekOffset((w) => w + 1)}>
-              Sonraki hafta
             </button>
           </div>
         </div>

@@ -5,19 +5,29 @@ interface ExpenseItem {
   title: string;
   dateAndCat: string;
   payer: string;
-  amount: number;
+  amountCents: number;
+  participants: string[];
 }
 
+const MEMBERS = ['Ada', 'Can', 'Ece'];
+
 const INITIAL_EXPENSES: ExpenseItem[] = [
-  { id: 1, title: 'Market alışverişi', dateAndCat: '12 Ekim · Market', payer: 'Ada', amount: 540 },
-  { id: 2, title: 'Temizlik ürünleri', dateAndCat: '13 Ekim · Ev ihtiyaçları', payer: 'Can', amount: 150 },
-  { id: 3, title: 'İnternet faturası', dateAndCat: '14 Ekim · Fatura', payer: 'Ece', amount: 210 },
+  { id: 1, title: 'Market alışverişi', dateAndCat: '12 Ekim · Market', payer: 'Ada', amountCents: 54000, participants: ['Ada', 'Can', 'Ece'] },
+  { id: 2, title: 'Temizlik ürünleri', dateAndCat: '13 Ekim · Ev ihtiyaçları', payer: 'Can', amountCents: 15000, participants: ['Ada', 'Can', 'Ece'] },
+  { id: 3, title: 'İnternet faturası', dateAndCat: '14 Ekim · Fatura', payer: 'Ece', amountCents: 21000, participants: ['Ada', 'Can', 'Ece'] },
 ];
+
+function formatCents(cents: number): string {
+  const abs = Math.abs(Math.round(cents));
+  const lira = Math.floor(abs / 100);
+  const kurus = String(abs % 100).padStart(2, '0');
+  return `₺${lira.toLocaleString('tr-TR')},${kurus}`;
+}
 
 export function SharedExpenses() {
   const [expenses, setExpenses] = useState<ExpenseItem[]>(INITIAL_EXPENSES);
   const [title, setTitle] = useState('');
-  const [amount, setAmount] = useState('');
+  const [amountInput, setAmountInput] = useState('');
   const [date, setDate] = useState('15.10.2026');
   const [payer, setPayer] = useState('Ada');
   const [splitMembers, setSplitMembers] = useState<string[]>(['Ada', 'Can', 'Ece']);
@@ -30,26 +40,58 @@ export function SharedExpenses() {
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
-    const numeric = Number(amount.replace(',', '.'));
-    if (!title.trim() || isNaN(numeric) || numeric <= 0) return;
+    const parsed = Number(amountInput.replace(',', '.'));
+    const cents = Math.round(parsed * 100);
+    if (!title.trim() || isNaN(cents) || cents <= 0) return;
+
     setExpenses((prev) => [
-      { id: Date.now(), title: title.trim(), dateAndCat: `${date} · Ortak`, payer, amount: numeric },
+      {
+        id: Date.now(),
+        title: title.trim(),
+        dateAndCat: `${date} · Ortak`,
+        payer,
+        amountCents: cents,
+        participants: [...splitMembers],
+      },
       ...prev,
     ]);
     setTitle('');
-    setAmount('');
+    setAmountInput('');
   };
 
-  const totalAmount = expenses.reduce((sum, item) => sum + item.amount, 0);
-  const equalShare = totalAmount / 3;
+  const totalCents = expenses.reduce((sum, item) => sum + item.amountCents, 0);
 
-  const balances = ['Ada', 'Can', 'Ece'].map((name) => {
-    const paid = expenses.filter((e) => e.payer === name).reduce((s, e) => s + e.amount, 0);
-    return { name, net: Math.round(paid - equalShare) };
+  const balances = MEMBERS.map((name) => {
+    let netCents = 0;
+    for (const exp of expenses) {
+      if (exp.payer === name) netCents += exp.amountCents;
+      if (exp.participants.includes(name) && exp.participants.length > 0) {
+        netCents -= Math.round(exp.amountCents / exp.participants.length);
+      }
+    }
+    return { name, netCents };
   });
 
-  const formatTRY = (val: number) =>
-    `₺${Math.abs(val).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const debtors = balances
+    .filter((b) => b.netCents < 0)
+    .map((b) => ({ name: b.name, amount: -b.netCents }));
+  const creditors = balances
+    .filter((b) => b.netCents > 0)
+    .map((b) => ({ name: b.name, amount: b.netCents }));
+
+  const settlements: { from: string; to: string; amountCents: number }[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < debtors.length && j < creditors.length) {
+    const transfer = Math.min(debtors[i].amount, creditors[j].amount);
+    if (transfer > 0) {
+      settlements.push({ from: debtors[i].name, to: creditors[j].name, amountCents: transfer });
+    }
+    debtors[i].amount -= transfer;
+    creditors[j].amount -= transfer;
+    if (debtors[i].amount === 0) i++;
+    if (creditors[j].amount === 0) j++;
+  }
 
   return (
     <main className="main-container">
@@ -64,12 +106,12 @@ export function SharedExpenses() {
           <div key={b.name} className="member-card" style={{ cursor: 'default' }}>
             <div className="member-card-top">
               <span className="member-card-name">{b.name}</span>
-              <span className="muted-meta">{b.net >= 0 ? 'Alacaklı' : 'Borçlu'}</span>
+              <span className="muted-meta">{b.netCents >= 0 ? 'Alacaklı' : 'Borçlu'}</span>
             </div>
             <div style={{ fontSize: '1.5rem', fontWeight: 700, margin: '0.35rem 0 0.65rem' }}>
-              {b.net >= 0 ? `+${formatTRY(b.net)}` : `−${formatTRY(b.net)}`}
+              {b.netCents >= 0 ? `+${formatCents(b.netCents)}` : `−${formatCents(b.netCents)}`}
             </div>
-            <div className="member-card-bottom">Eşit paylaşım sonrası net bakiye</div>
+            <div className="member-card-bottom">Paylaşımlı giderler sonrası net bakiye</div>
           </div>
         ))}
       </section>
@@ -78,7 +120,7 @@ export function SharedExpenses() {
         <section className="panel-card">
           <div className="panel-header-row" style={{ marginBottom: '0.85rem' }}>
             <h2 className="panel-title">Son giderler</h2>
-            <span className="muted-meta">Bu hafta · {formatTRY(totalAmount)}</span>
+            <span className="muted-meta">Bu hafta · {formatCents(totalCents)}</span>
           </div>
 
           <div className="expense-table-head">
@@ -92,23 +134,28 @@ export function SharedExpenses() {
               <div key={item.id} className="expense-table-row">
                 <div>
                   <div className="row-title">{item.title}</div>
-                  <div className="muted-meta">{item.dateAndCat}</div>
+                  <div className="muted-meta">
+                    {item.dateAndCat} · {item.participants.join(', ')}
+                  </div>
                 </div>
                 <span className="muted-meta">{item.payer}</span>
-                <span style={{ textAlign: 'right', fontWeight: 500 }}>{formatTRY(item.amount)}</span>
+                <span style={{ textAlign: 'right', fontWeight: 500 }}>{formatCents(item.amountCents)}</span>
               </div>
             ))}
           </div>
 
           <div className="swap-compare-box" style={{ gridTemplateColumns: '1fr', marginTop: '1.15rem' }}>
             <div className="row-title">Hesabı dengelemek için</div>
-            <div className="muted-meta">Can → Ada &nbsp;&nbsp; ₺150,00</div>
-            <div className="muted-meta">Ece → Ada &nbsp;&nbsp; ₺90,00</div>
+            {settlements.length === 0 ? (
+              <div className="muted-meta">Tüm hesaplar dengede.</div>
+            ) : (
+              settlements.map((s) => (
+                <div key={`${s.from}-${s.to}`} className="muted-meta">
+                  {s.from} → {s.to} &nbsp;&nbsp; {formatCents(s.amountCents)}
+                </div>
+              ))
+            )}
           </div>
-
-          <p className="field-hint" style={{ marginTop: '0.85rem' }}>
-            Tüm giderler Ada, Can ve Ece arasında eşit paylaşıldı.
-          </p>
         </section>
 
         <section className="panel-card">
@@ -132,8 +179,8 @@ export function SharedExpenses() {
                   type="text"
                   className="text-input"
                   placeholder="0,00"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  value={amountInput}
+                  onChange={(e) => setAmountInput(e.target.value)}
                 />
               </label>
               <label className="field-label">
@@ -150,21 +197,22 @@ export function SharedExpenses() {
             <label className="field-label">
               <span>Ödeyen</span>
               <select className="text-input" value={payer} onChange={(e) => setPayer(e.target.value)}>
-                <option value="Ada">Ada</option>
-                <option value="Can">Can</option>
-                <option value="Ece">Ece</option>
+                {MEMBERS.map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
               </select>
             </label>
 
             <div className="field-label">
               <span>Kimler arasında paylaşılsın?</span>
               <div className="filter-group">
-                {['Ada', 'Can', 'Ece'].map((name) => {
+                {MEMBERS.map((name) => {
                   const active = splitMembers.includes(name);
                   return (
                     <button
                       key={name}
                       type="button"
+                      aria-pressed={active}
                       className={`pill-btn ${active ? 'pill-btn--subtle' : ''}`}
                       onClick={() => toggleMember(name)}
                     >
@@ -177,7 +225,7 @@ export function SharedExpenses() {
             </div>
 
             <div>
-                           <button type="submit" className="btn-solid">Gider Ekle</button>
+              <button type="submit" className="btn-solid">Gider Ekle</button>
             </div>
           </form>
         </section>

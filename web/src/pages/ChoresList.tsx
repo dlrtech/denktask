@@ -11,7 +11,7 @@ interface ChoreItem {
 const INITIAL_CHORES: ChoreItem[] = [
   { id: 1, name: 'Mutfak temizliği', frequency: 'Haftada bir', effort: 2 },
   { id: 2, name: 'Banyo temizliği', frequency: 'Haftada bir', effort: 3 },
-  { id: 3, name: 'Çöpleri çıkarma', frequency: 'Haftada üç', effort: 1 },
+  { id: 3, name: 'Çöpleri çıkarma', frequency: 'Haftada bir', effort: 1 },
   { id: 4, name: 'Ortak alanı süpürme', frequency: 'Haftada bir', effort: 3 },
   { id: 5, name: 'Market alışverişi', frequency: 'Haftada bir', effort: 2 },
   { id: 6, name: 'Yerleri silme', frequency: 'Haftada bir', effort: 3 },
@@ -20,7 +20,6 @@ const INITIAL_CHORES: ChoreItem[] = [
 export function ChoresList() {
   const [chores, setChores] = useState<ChoreItem[]>(INITIAL_CHORES);
   const [name, setName] = useState('');
-  const [frequency, setFrequency] = useState('Haftada bir');
   const [effort, setEffort] = useState(3);
   const [note, setNote] = useState('');
 
@@ -29,7 +28,7 @@ export function ChoresList() {
     if (!name.trim()) return;
     setChores((prev) => [
       ...prev,
-      { id: Date.now(), name: name.trim(), frequency, effort, note: note.trim() },
+      { id: Date.now(), name: name.trim(), frequency: 'Haftada bir', effort, note: note.trim() },
     ]);
     setName('');
     setNote('');
@@ -58,27 +57,19 @@ export function ChoresList() {
               />
             </label>
 
-            <label className="field-label">
+            <div className="field-label">
               <span>Tekrarlanma sıklığı</span>
-              <select
-                className="text-input"
-                value={frequency}
-                onChange={(e) => setFrequency(e.target.value)}
-              >
-                <option value="Haftada bir">Haftada bir</option>
-                <option value="Haftada iki">Haftada iki</option>
-                <option value="Haftada üç">Haftada üç</option>
-                <option value="İki haftada bir">İki haftada bir</option>
-              </select>
-            </label>
+              <input type="text" className="text-input" value="Haftada bir" disabled />
+            </div>
 
             <div className="field-label">
-              <span>Efor düzeyi</span>
+              <span>Ortak efor düzeyi w(c)</span>
               <div className="rating-row">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
                     type="button"
+                    aria-pressed={effort === n}
                     className={`rating-box ${effort === n ? 'rating-box--active' : ''}`}
                     onClick={() => setEffort(n)}
                   >
