@@ -95,6 +95,40 @@ class SimulationTest {
     }
 
     @Test
+    void tooSmallMemberOrChoreCountsAreRejected(@TempDir Path dir) {
+        assertThrows(IllegalArgumentException.class, () -> config(dir, "--members", "1,3"));
+        assertThrows(IllegalArgumentException.class, () -> config(dir, "--chores", "0"));
+        assertEquals(2, config(dir, "--members", "2").members().get(0));
+    }
+
+    @Test
+    void validatorCatchesInfinityAndBlankValues(@TempDir Path dir) throws IOException {
+        ExperimentRunner.Stats stats = ExperimentRunner.run(config(dir, "--replicates", "1",
+                "--members", "3", "--chores", "10", "--rhos", "0.5"));
+        assertEquals(List.of(), CsvValidator.validate(dir, stats));
+        Path weekly = dir.resolve("weekly.csv");
+        List<String> lines = Files.readAllLines(weekly);
+        String[] f = lines.get(1).split(",", -1);
+        f[10] = "Infinity";
+        lines.set(1, String.join(",", f));
+        f = lines.get(2).split(",", -1);
+        f[11] = "";
+        lines.set(2, String.join(",", f));
+        Files.write(weekly, lines);
+        assertEquals(2, CsvValidator.validate(dir, stats).size());
+    }
+
+    @Test
+    void manifestKeepsJsonValidWhenCommandContainsNewline(@TempDir Path dir) throws IOException {
+        SimulationConfig config = config(dir, "--replicates", "1", "--members", "3", "--chores", "10", "--rhos", "0.5");
+        ExperimentRunner.Stats stats = ExperimentRunner.run(config);
+        ManifestWriter.write(config, new String[] {"--run-id", "a\nb"}, stats, List.of());
+        String manifest = Files.readString(dir.resolve("manifest.json"));
+        assertTrue(manifest.lines().noneMatch(l -> l.equals("b")), "Satır sonu JSON'u bölmemeli");
+        assertTrue(manifest.contains("a b"));
+    }
+
+    @Test
     void sameConfigGivesIdenticalFilesAndA1A2WeeklyEf1Holds(@TempDir Path first, @TempDir Path second) throws IOException {
         ExperimentRunner.Stats stats = ExperimentRunner.run(config(first, "--replicates", "3", "--members", "3,4", "--chores", "10,15"));
         ExperimentRunner.run(config(second, "--replicates", "3", "--members", "3,4", "--chores", "10,15"));

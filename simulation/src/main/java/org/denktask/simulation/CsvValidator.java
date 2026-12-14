@@ -54,8 +54,8 @@ public final class CsvValidator {
                 continue;
             }
             for (String value : f) {
-                if (value.isBlank() || value.equals("NaN") || value.equals("null")) {
-                    errors.add(name + " satır " + (k + 1) + ": boş/NaN/null alan");
+                if (value.isBlank() || value.equals("NaN") || value.equals("null") || value.endsWith("Infinity")) {
+                    errors.add(name + " satır " + (k + 1) + ": boş/NaN/null/Infinity alan");
                     break;
                 }
             }

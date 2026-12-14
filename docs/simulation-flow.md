@@ -84,6 +84,21 @@ aldı; sonra üye 0 iş 1'i, üye 1 iş 3'ü seçti; kalan iş 0 (üye 2 için 2
 > Bu örnek tek bir örnektir; A2'nin A1'e üstün olduğuna dair kanıt değildir. Sanal işin sıranın başında atlanması
 > (ve düşük yüklü üyenin son seçimi zorunlu olarak pahalı iş alabilmesi) açık karar listesindedir.
 
+## 3.1 CSV çıktıları ve sütunların anlamı
+
+Ortak anahtarlar: `dataset_type, run_id, scenario_id, n, m, rho, replicate_id, seed, method`. Eşleştirme anahtarı
+`(scenario_id, replicate_id)`; yöntemler aynı örnek üzerinde karşılaştırılır. `person_loads` kişi bazlı yüklerdir
+(`|` ile ayrılmış, 6 ondalık).
+
+| Dosya | Satır birimi | total / gini / max / spread | EF1 |
+|---|---|---|---|
+| `weekly.csv` | (senaryo, tekrar, yöntem, **hafta**) | O **haftanın** atamasındaki kişi yüklerinden | `ef1_pass`: o haftanın ataması EF1 mi (true/false) |
+| `summary4w.csv` | (senaryo, tekrar, yöntem) | **4 haftalık birikimli** kişi yüklerinden | `ef1_violation_weeks`: 4 haftanın kaçında haftalık atama EF1'i ihlal etti (0–4) |
+
+Dikkat: `ef1_violation_weeks`, birikimli yük üzerinde bir EF1 testi değildir; haftalık kontrollerin sayısıdır. 4 haftalık
+`gini`, haftalık Gini'lerin ortalaması da değildir; birikimli kişi yüklerinden ayrıca hesaplanır. Analizde H1a ve H1c için
+`summary4w.csv` total, H1b için `summary4w.csv` gini; D1 (EF1 ihlal payı) için `weekly.csv` `ef1_pass` kullanılır.
+
 ## 4. Açık karar listesi (danışman yanıtı bekliyor)
 
 | # | Konu | Mevcut davranış | Durum |

@@ -4,8 +4,8 @@
 
 ## 1. Bu hafta gerçekten yapılanlar
 - Repo ve Git doğrulandı (dal `setup/simulation`, commit `3762b7c`); kayıtlı yerel kimlik korundu.
-- Testler genişletildi: `AllocationCoverageTest` (29 test) ve `simulation/SimulationTest` (9 test) eklendi.
-  **Güncel Maven çıktısı: 63 test, 0 hata, 0 başarısızlık, 0 atlanan, çıkış kodu 0** (`docs/pilot/mvn-test-output.txt`).
+- Testler genişletildi: `AllocationCoverageTest` (29 test) ve `simulation/SimulationTest` (12 test) eklendi.
+  **Güncel Maven çıktısı: 66 test, 0 hata, 0 başarısızlık, 0 atlanan, çıkış kodu 0** (`docs/pilot/mvn-test-output.txt`).
   DEVAM.md'deki "25 test" tarihseldir.
 - Simülasyon altyapısı: 16 senaryo × 3 rho = 48 koşul, ayarlanabilir tekrar/seed, haftalık ve 4 haftalık CSV, CSV
   doğrulayıcı, manifest. 100'ün üzerindeki tekrar `--allow-large` ister.

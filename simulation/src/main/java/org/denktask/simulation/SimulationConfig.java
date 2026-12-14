@@ -71,6 +71,16 @@ public record SimulationConfig(
         if (replicates < 1 || weeks < 1) {
             throw new IllegalArgumentException("Tekrar ve hafta sayısı en az 1 olmalı");
         }
+        for (int n : members) {
+            if (n < 2) {
+                throw new IllegalArgumentException("Üye sayısı en az 2 olmalı: " + n);
+            }
+        }
+        for (int m : chores) {
+            if (m < 1) {
+                throw new IllegalArgumentException("İş sayısı en az 1 olmalı: " + m);
+            }
+        }
         for (double rho : rhos) {
             if (!(rho >= 0 && rho <= 1)) {
                 throw new IllegalArgumentException("rho [0,1] aralığında olmalı: " + rho);

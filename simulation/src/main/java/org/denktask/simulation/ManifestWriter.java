@@ -25,7 +25,7 @@ public final class ManifestWriter {
         field(sb, "run_id", config.runId(), true);
         field(sb, "created_at", OffsetDateTime.now().toString(), true);
         field(sb, "git_commit", git("rev-parse", "HEAD"), true);
-        field(sb, "git_dirty", String.valueOf(!git("status", "--porcelain").isEmpty()), false);
+        field(sb, "git_dirty", String.valueOf(!git("status", "--porcelain", "--", ".", ":(exclude)simulation/output").isEmpty()), false);
         field(sb, "command", "java -cp allocation-core/target/classes;simulation/target/classes "
                 + "org.denktask.simulation.Main " + String.join(" ", args), true);
         field(sb, "base_seed", String.valueOf(config.baseSeed()), false);
@@ -72,7 +72,8 @@ public final class ManifestWriter {
 
     private static void field(StringBuilder sb, String key, String value, boolean quote, boolean last) {
         sb.append("  \"").append(key).append("\": ");
-        sb.append(quote ? "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" : value);
+        String safe = value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "").replace("\n", " ");
+        sb.append(quote ? "\"" + safe + "\"" : value);
         sb.append(last ? "\n" : ",\n");
     }
 
