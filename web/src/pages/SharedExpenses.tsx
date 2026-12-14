@@ -68,10 +68,11 @@ export function SharedExpenses() {
     if (count > 0) {
       const baseShare = Math.floor(exp.amountCents / count);
       const remainder = exp.amountCents % count;
-      exp.participants.forEach((participant, idx) => {
-        const share = baseShare + (idx < remainder ? 1 : 0);
+           exp.participants.forEach((participant, idx) => {
+        const share = baseShare + ((idx + exp.id) % count < remainder ? 1 : 0);
         netMap.set(participant, (netMap.get(participant) ?? 0) - share);
       });
+
     }
   }
 
