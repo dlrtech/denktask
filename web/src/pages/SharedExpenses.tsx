@@ -61,16 +61,24 @@ export function SharedExpenses() {
 
   const totalCents = expenses.reduce((sum, item) => sum + item.amountCents, 0);
 
-  const balances = MEMBERS.map((name) => {
-    let netCents = 0;
-    for (const exp of expenses) {
-      if (exp.payer === name) netCents += exp.amountCents;
-      if (exp.participants.includes(name) && exp.participants.length > 0) {
-        netCents -= Math.round(exp.amountCents / exp.participants.length);
-      }
+  const netMap = new Map<string, number>(MEMBERS.map((m) => [m, 0]));
+  for (const exp of expenses) {
+    netMap.set(exp.payer, (netMap.get(exp.payer) ?? 0) + exp.amountCents);
+    const count = exp.participants.length;
+    if (count > 0) {
+      const baseShare = Math.floor(exp.amountCents / count);
+      const remainder = exp.amountCents % count;
+      exp.participants.forEach((participant, idx) => {
+        const share = baseShare + (idx < remainder ? 1 : 0);
+        netMap.set(participant, (netMap.get(participant) ?? 0) - share);
+      });
     }
-    return { name, netCents };
-  });
+  }
+
+  const balances = MEMBERS.map((name) => ({
+    name,
+    netCents: netMap.get(name) ?? 0,
+  }));
 
   const debtors = balances
     .filter((b) => b.netCents < 0)

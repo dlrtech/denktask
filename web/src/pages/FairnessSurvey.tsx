@@ -74,7 +74,7 @@ export function FairnessSurvey() {
             <div className="panel-header-row" style={{ marginTop: '0.5rem' }}>
               <span className="muted-meta">
                 {submitted
-                  ? '✓ Yanıtların anonim olarak kaydedildi, teşekkürler!'
+                  ? '✓ Yanıtların takma kodla kaydedildi, teşekkürler!'
                   : `${answeredCount} / ${QUESTIONS.length} soru yanıtlandı.`}
               </span>
               <button
@@ -104,7 +104,7 @@ export function FairnessSurvey() {
           <section className="panel-card">
             <h2 className="panel-title">Gizlilik ve kullanım</h2>
             <p className="muted-meta">
-              Yanıtların anonimleştirilerek yalnızca bilimsel araştırma kapsamında haftalık adalet ve iş bölümü analizi için değerlendirilir; bireysel yanıtların diğer ev arkadaşlarınla paylaşılmaz.
+              Yanıtların kişisel kimlik bilgilerin gizlenerek takma kodla yalnızca bilimsel araştırma kapsamında haftalık adalet ve iş bölümü analizi için değerlendirilir; bireysel yanıtların diğer ev arkadaşlarınla paylaşılmaz.
             </p>
           </section>
         </div>
