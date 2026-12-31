@@ -39,19 +39,19 @@ export function Preferences() {
       <section className="hero-header">
         <div className="eyebrow">MODA EVİ / 12–18 EKİM 2026</div>
         <h1 className="page-title">Tercihlerim</h1>
-        <p className="page-subtitle">İş yükünü sana göre dengeleyelim. Her ev işi için isteksizlik puanını belirle.</p>
+        <p className="page-subtitle">İş yükünü sana göre dengeleyelim. Her ev işini yapmaktan ne ölçüde hoşlanmadığını puanla.</p>
       </section>
 
       <div className="summary-strip" style={{ marginBottom: '1.25rem' }}>
         <strong>Nasıl puanlamalısın?</strong>
-        <span>İsteksizlik: 1 = Severim, 5 = Hiç sevmem · Efor puanı hane genelinde ortaktır</span>
+        <span>Hoşlanmama: 1 = Hiç rahatsız olmam, 5 = Hiç hoşlanmam · Efor puanı hane genelinde ortaktır</span>
       </div>
 
       <section className="panel-card" style={{ padding: 0, overflow: 'hidden' }}>
         <div className="pref-grid-head">
           <span>Ev işi</span>
           <span>Ortak efor w(c)</span>
-          <span>İsteksizlik düzeyim</span>
+          <span>Hoşlanmama düzeyim</span>
         </div>
 
         <div className="divide-list">
