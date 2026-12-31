@@ -1,0 +1,16 @@
+services:
+    postgres:
+      image: postgres:17
+      container_name: denktask-postgres
+      environment:
+        POSTGRES_DB: denktask
+        POSTGRES_USER: denktask_user
+        POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Parola gerekli}
+      ports:
+        - "127.0.0.1:5433:5432"
+      volumes:
+        - denktask_data:/var/lib/postgresql/data
+      restart: unless-stopped
+
+volumes:
+    denktask_data:
