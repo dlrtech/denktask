@@ -1,0 +1,29 @@
+{
+  "label": "teknik pilot — keşfedici, nihai hipotez testi değil; sentetik veri, gerçek katılımcı verisi değil",
+  "dataset_type": "technical_pilot_exploratory",
+  "run_id": "pilot_smoke_rep3",
+  "created_at": "2026-12-14T15:21:02.724959900+03:00",
+  "git_commit": "1655d7c53807ce4556f29520cdca064a7978daf6",
+  "git_dirty": false,
+  "command": "java -cp allocation-core/target/classes;simulation/target/classes org.denktask.simulation.Main --replicates 3 --run-id pilot_smoke_rep3",
+  "base_seed": 20261214,
+  "seed_rule": "örnek tohumu = SplitMix64(base_seed, n, m, round(rho*1000), replicate_id); yöntem tohumu = SplitMix64(örnek tohumu, yöntem sırası+1)",
+  "replicates": 3,
+  "weeks": 4,
+  "members": [3, 4, 5, 6],
+  "chores": [10, 15, 20, 25],
+  "rhos": [0.0, 0.5, 0.8],
+  "conditions": 48,
+  "weekly_rows": "2880 (beklenen 2880)",
+  "summary_rows": "720 (beklenen 720)",
+  "assumptions": "yuvarlama Math.round; normalizasyon tüm iş örnekleri üzerinden; 4 hafta aynı profil ve iş listesi; sanal iş sıranın başında atlanır; hepsi danışman onayı bekliyor",
+  "ef1_violation_share_d1": {
+    "B1_ROTATION": {"violating_method_weeks": 450, "method_weeks": 576, "share": 0.781250},
+    "B2_RANDOM_BALANCED": {"violating_method_weeks": 455, "method_weeks": 576, "share": 0.789931},
+    "B3_EFFORT_BALANCING": {"violating_method_weeks": 236, "method_weeks": 576, "share": 0.409722},
+    "A1_ROUND_ROBIN": {"violating_method_weeks": 0, "method_weeks": 576, "share": 0.000000},
+    "A2_CUMULATIVE_ROUND_ROBIN": {"violating_method_weeks": 0, "method_weeks": 576, "share": 0.000000}
+  },
+  "ef1_violation_share_all_methods": 0.396181,
+  "validation": "geçti"
+}

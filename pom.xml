@@ -10,6 +10,8 @@
 
   <modules>
     <module>allocation-core</module>
+    <module>simulation</module>
+    <module>backend</module>
   </modules>
 
   <properties>
