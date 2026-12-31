@@ -1,4 +1,5 @@
-﻿import type { Member } from '../types/weekly';
+﻿import type { Session } from '../types/session';
+import type { Member } from '../types/weekly';
 
 export type PageId =
   | 'gorevler'
@@ -18,6 +19,8 @@ interface NavbarProps {
   activePage: PageId;
   onSelectPage: (page: PageId) => void;
   onChangeActiveUser: (id: number) => void;
+  session: Session | null;
+  onLogout: () => void;
 }
 
 const NAV_ITEMS: { id: PageId; label: string }[] = [
@@ -38,8 +41,21 @@ export function Navbar({
   activePage,
   onSelectPage,
   onChangeActiveUser,
+  session,
+  onLogout,
 }: NavbarProps) {
-  const isGuest = activePage === 'giris';
+  // Giriş ve hane sayfaları gerçek oturumu, diğer sayfalar henüz örnek haneyi gösterir.
+  const showsSession = activePage === 'giris' || activePage === 'hane';
+  const sessionButton = (
+    <button
+      type="button"
+      className="text-link-btn"
+      style={{ fontSize: '0.78rem' }}
+      onClick={session ? onLogout : () => onSelectPage('giris')}
+    >
+      {session ? 'Çıkış' : 'Giriş yap'}
+    </button>
+  );
 
   return (
     <header className="topbar">
@@ -67,10 +83,15 @@ export function Navbar({
         </nav>
 
         <div className="household-meta">
-          <div className="household-name">{isGuest ? 'Hoş geldin' : householdName}</div>
+          <div className="household-name">
+            {showsSession ? (session?.household?.name ?? 'Hoş geldin') : householdName}
+          </div>
           <div className="household-sub">
-            {isGuest ? (
-              <span>Misafir oturumu</span>
+            {showsSession ? (
+              <>
+                <span>{session ? session.user.name : 'Misafir oturumu'} ·</span>
+                {sessionButton}
+              </>
             ) : (
               <>
                 <select
@@ -84,14 +105,7 @@ export function Navbar({
                   ))}
                 </select>
                 <span>· {members.length} üye ·</span>
-                <button
-                  type="button"
-                  className="text-link-btn"
-                  style={{ fontSize: '0.78rem' }}
-                  onClick={() => onSelectPage('giris')}
-                >
-                  Çıkış
-                </button>
+                {sessionButton}
               </>
             )}
           </div>

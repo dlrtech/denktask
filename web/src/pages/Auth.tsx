@@ -1,18 +1,58 @@
 import { useState } from 'react';
+import type { SessionStore } from '../hooks/useSession';
+import { isDemo } from '../services/api';
+import { errorMessage } from '../services/apiContract';
+
+const MIN_PASSWORD_LENGTH = 8;
 
 interface AuthProps {
+  store: SessionStore;
   onSuccess: () => void;
 }
 
-export function Auth({ onSuccess }: AuthProps) {
+export function Auth({ store, onSuccess }: AuthProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [email, setEmail] = useState('ada@universite.edu.tr');
-  const [password, setPassword] = useState('••••••••');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const changeMode = (next: 'login' | 'register') => {
+    setMode(next);
+    setError(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSuccess();
+    const name = fullName.trim();
+    if (mode === 'register' && !name) {
+      setError('Adını yaz.');
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    try {
+      if (mode === 'login') {
+        await store.login({ email: email.trim(), password });
+      } else {
+        await store.register({ name, email: email.trim(), password });
+      }
+      onSuccess();
+    } catch (err) {
+      setError(
+        errorMessage(
+          err,
+          mode === 'login'
+            ? { 400: 'E-posta veya şifre geçersiz.', 401: 'E-posta veya şifre hatalı.' }
+            : {
+                400: 'Bilgilerini kontrol edip tekrar dene.',
+                409: 'Bu e-posta ile bir hesap zaten var. Giriş yapmayı dene.',
+              }
+        )
+      );
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -48,41 +88,54 @@ export function Auth({ onSuccess }: AuthProps) {
         </section>
 
         <section className="panel-card" style={{ padding: '1.75rem' }}>
-          <div className="segmented-tabs">
-            <button type="button" className={`segmented-tab ${mode === 'login' ? 'segmented-tab--active' : ''}`} onClick={() => setMode('login')}>Giriş Yap</button>
-            <button type="button" className={`segmented-tab ${mode === 'register' ? 'segmented-tab--active' : ''}`} onClick={() => setMode('register')}>Kayıt Ol</button>
-          </div>
+          {store.session ? (
+            <>
+              <h2 className="panel-title">Oturumun açık</h2>
+              <p className="muted-meta" style={{ marginBottom: '1.1rem' }}>
+                {store.session.user.name} olarak giriş yaptın.
+              </p>
+              <button type="button" className="btn-solid" onClick={onSuccess}>Hane sayfasına git</button>
+            </>
+          ) : (
+            <>
+              <div className="segmented-tabs">
+                <button type="button" className={`segmented-tab ${mode === 'login' ? 'segmented-tab--active' : ''}`} onClick={() => changeMode('login')}>Giriş Yap</button>
+                <button type="button" className={`segmented-tab ${mode === 'register' ? 'segmented-tab--active' : ''}`} onClick={() => changeMode('register')}>Kayıt Ol</button>
+              </div>
 
-          <h2 className="panel-title" style={{ marginTop: '1.25rem' }}>{mode === 'login' ? 'Tekrar hoş geldin' : 'Yeni hesap oluştur'}</h2>
-          <p className="muted-meta" style={{ marginBottom: '1.1rem' }}>
-            {mode === 'login' ? 'Devam etmek için hesabına giriş yap.' : 'Hanene katılmak için bilgilerini doldur.'}
-          </p>
+              <h2 className="panel-title" style={{ marginTop: '1.25rem' }}>{mode === 'login' ? 'Tekrar hoş geldin' : 'Yeni hesap oluştur'}</h2>
+              <p className="muted-meta" style={{ marginBottom: '1.1rem' }}>
+                {mode === 'login' ? 'Devam etmek için hesabına giriş yap.' : 'Hanene katılmak için bilgilerini doldur.'}
+              </p>
 
-          <form onSubmit={handleSubmit} className="form-stack">
-            {mode === 'register' && (
-              <label className="field-label">
-                <span>Ad Soyad</span>
-                <input type="text" className="text-input" placeholder="Ada Yılmaz" value={fullName} onChange={(e) => setFullName(e.target.value)} />
-              </label>
-            )}
-            <label className="field-label">
-              <span>E-posta</span>
-              <input type="email" className="text-input" value={email} onChange={(e) => setEmail(e.target.value)} />
-            </label>
-            <label className="field-label">
-              <span>Şifre</span>
-              <input type="password" className="text-input" value={password} onChange={(e) => setPassword(e.target.value)} />
-            </label>
-            <div className="panel-header-row">
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                <input type="checkbox" /> Beni hatırla
-              </label>
-              <span className="row-title" style={{ fontSize: '0.78rem' }}>Şifremi unuttum</span>
-            </div>
-            <button type="submit" className="btn-solid" style={{ width: '100%', padding: '0.65rem' }}>
-              {mode === 'login' ? 'Giriş Yap' : 'Kayıt Ol'}
-            </button>
-          </form>
+              <form onSubmit={handleSubmit} className="form-stack">
+                {mode === 'register' && (
+                  <label className="field-label">
+                    <span>Ad Soyad</span>
+                    <input type="text" className="text-input" placeholder="Ada Yılmaz" autoComplete="name" required maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                  </label>
+                )}
+                <label className="field-label">
+                  <span>E-posta</span>
+                  <input type="email" className="text-input" autoComplete="email" required maxLength={255} value={email} onChange={(e) => setEmail(e.target.value)} />
+                </label>
+                <label className="field-label">
+                  <span>Şifre</span>
+                  <input type="password" className="text-input" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={mode === 'register' ? MIN_PASSWORD_LENGTH : undefined} value={password} onChange={(e) => setPassword(e.target.value)} />
+                  {mode === 'register' && <span className="field-hint">En az {MIN_PASSWORD_LENGTH} karakter.</span>}
+                </label>
+                {error && <p className="form-error" role="alert">{error}</p>}
+                <button type="submit" className="btn-solid" disabled={submitting} style={{ width: '100%', padding: '0.65rem' }}>
+                  {submitting ? 'Gönderiliyor…' : mode === 'login' ? 'Giriş Yap' : 'Kayıt Ol'}
+                </button>
+              </form>
+              {isDemo && (
+                <p className="demo-note">
+                  Demo modu: bilgiler yalnızca bu tarayıcıda durur, şifre kontrol edilmez ve kaydedilmez. Örnek hesap: ada@universite.edu.tr
+                </p>
+              )}
+            </>
+          )}
         </section>
       </div>
     </main>

@@ -1,0 +1,40 @@
+/* Giriş ve hane ekranları: form hataları, demo notu ve butonlu giriş alanı */
+.form-error {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #a3312a;
+}
+
+.demo-note {
+  margin: 0.9rem 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--bg-subtle);
+  border-radius: 8px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.input-with-button {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.input-with-button .text-input {
+  min-width: 0;
+}
+
+.input-with-button .btn-solid {
+  flex-shrink: 0;
+}
+
+.btn-solid:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.member-list-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
