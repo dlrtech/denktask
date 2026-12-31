@@ -9,6 +9,12 @@ npm run dev
 
 Uygulama http://localhost:5173 adresinde acilir.
 
+## Testler
+
+```bash
+npm test
+```
+
 ## Demo ve sunucu modu
 
 | Komut | Giriş ve hane verisi |

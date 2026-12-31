@@ -1,5 +1,6 @@
 import type { Household, HouseholdRole, Session, User } from '../types/session';
 import { ApiError, type Api } from './apiContract';
+import { readStored, writeStored } from './browserStorage';
 
 /**
  * Sunucu uçları hazır olana kadar kullanılan sahte API. Veriler yalnızca bu tarayıcıda durur.
@@ -43,7 +44,7 @@ const INITIAL_STATE: DemoState = {
 
 function load(): DemoState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readStored(STORAGE_KEY);
     if (raw) return JSON.parse(raw) as DemoState;
   } catch {
     // Bozuk kayıt: örnek veriyle baştan başla.
@@ -52,7 +53,7 @@ function load(): DemoState {
 }
 
 function save(state: DemoState) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  writeStored(STORAGE_KEY, JSON.stringify(state));
 }
 
 function toHousehold(state: DemoState, stored: StoredHousehold): Household {
