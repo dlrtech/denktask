@@ -1,6 +1,6 @@
 # Etik başvuru — teknik ek TASLAĞI (14 Aralık 2026)
 
-> Ekip hedefi 16 Aralık (resmî son tarih olarak sunulmamıştır). Başvuru ekip/danışman tarafından yapılır. Anket ve onam
+> Etik kurulun en yakın son başvuru tarihleri: 6 Ocak 2027 (toplantı 20 Ocak) ve 20 Ocak 2027 (toplantı 3 Şubat). Başvuru ekip/danışman tarafından yapılır. Anket ve onam
 > metni Hilal'e aittir; burada değiştirilmemiştir. **Henüz hiçbir kontrol uygulanmış değildir.** 31 Aralık 2026
 > itibarıyla depoda kullanıcı, hane ve üyelik tablolarını içeren bir backend (Spring Boot, PostgreSQL) vardır; web
 > arayüzü buna henüz bağlı değildir, kayıt/giriş ve takma kod ayrımı da henüz geliştirilmemiştir. Aşağıdaki her kontrol "planlanan"dır. Etik onay ve ön kayıt tamamlanmadan
