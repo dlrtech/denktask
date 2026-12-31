@@ -24,10 +24,26 @@ function formatCents(cents: number): string {
   return `₺${lira.toLocaleString('tr-TR')},${kurus}`;
 }
 
+/** Türkçe tutarı kuruşa çevirir ("1.250,50", "1.250", "12,5", "12.50"). Geçersizse null döner. */
+function parseAmountToCents(input: string): number | null {
+  const value = input.trim();
+  let normalized: string;
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(value)) {
+    normalized = value.replace(/\./g, '').replace(',', '.');
+  } else if (/^\d+([.,]\d{1,2})?$/.test(value)) {
+    normalized = value.replace(',', '.');
+  } else {
+    return null;
+  }
+  const cents = Math.round(Number(normalized) * 100);
+  return cents > 0 ? cents : null;
+}
+
 export function SharedExpenses() {
   const [expenses, setExpenses] = useState<ExpenseItem[]>(INITIAL_EXPENSES);
   const [title, setTitle] = useState('');
   const [amountInput, setAmountInput] = useState('');
+  const [amountError, setAmountError] = useState(false);
   const [date, setDate] = useState('15.10.2026');
   const [payer, setPayer] = useState('Ada');
   const [splitMembers, setSplitMembers] = useState<string[]>(['Ada', 'Can', 'Ece']);
@@ -40,9 +56,9 @@ export function SharedExpenses() {
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = Number(amountInput.replace(',', '.'));
-    const cents = Math.round(parsed * 100);
-    if (!title.trim() || isNaN(cents) || cents <= 0) return;
+    const cents = parseAmountToCents(amountInput);
+    setAmountError(cents === null);
+    if (!title.trim() || cents === null) return;
 
     setExpenses((prev) => [
       {
@@ -189,8 +205,12 @@ export function SharedExpenses() {
                   className="text-input"
                   placeholder="0,00"
                   value={amountInput}
-                  onChange={(e) => setAmountInput(e.target.value)}
+                  aria-invalid={amountError}
+                  onChange={(e) => { setAmountInput(e.target.value); setAmountError(false); }}
                 />
+                {amountError && (
+                  <small className="field-hint" role="alert">Geçerli bir tutar yaz. Örn. 1.250,50</small>
+                )}
               </label>
               <label className="field-label">
                 <span>Tarih</span>

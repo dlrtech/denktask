@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+﻿import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import rawWeekData from '../mocks/week.json';
 import type { Assignment, WeeklyData } from '../types/weekly';
 import { LoadBar } from '../components/LoadBar';
@@ -9,10 +9,11 @@ const initialData = rawWeekData as WeeklyData;
 
 interface WeeklyTasksProps {
   activeUserId: number;
+  assignments: Assignment[];
+  setAssignments: Dispatch<SetStateAction<Assignment[]>>;
 }
 
-export function WeeklyTasks({ activeUserId }: WeeklyTasksProps) {
-  const [assignments, setAssignments] = useState<Assignment[]>(initialData.assignments);
+export function WeeklyTasks({ activeUserId, assignments, setAssignments }: WeeklyTasksProps) {
   const [filterTab, setFilterTab] = useState<FilterTab>('all');
   const [selectedMemberFilter, setSelectedMemberFilter] = useState<number | null>(null);
   const [showAllRows, setShowAllRows] = useState<boolean>(false);

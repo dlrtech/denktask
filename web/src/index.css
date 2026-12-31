@@ -666,3 +666,12 @@ body {
 .segmented-tab--active {
   background: var(--bg-surface);
 }
+
+/* İki sütunlu ekranlar dar genişlikte tek sütuna iner */
+@media (max-width: 900px) {
+  .two-col-asymmetric,
+  .two-col-wide-left,
+  .two-col-equal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
