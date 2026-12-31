@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react';
 import rawWeekData from './mocks/week.json';
-import type { WeeklyData } from './types/weekly';
+import type { Assignment, WeeklyData } from './types/weekly';
 import { Navbar, type PageId } from './components/Navbar';
 import { WeeklyTasks } from './pages/WeeklyTasks';
 import { ChoresList } from './pages/ChoresList';
@@ -31,6 +31,8 @@ export function App() {
   const store = useSession();
   const [activePage, setActivePage] = useState<PageId>('gorevler');
   const [activeUserId, setActiveUserId] = useState<number>(initialData.members[0]?.id ?? 1);
+  // Ekran değişince WeeklyTasks kaldırıldığı için görev durumu burada tutulur.
+  const [assignments, setAssignments] = useState<Assignment[]>(initialData.assignments);
 
   return (
     <div className="page-shell">
@@ -49,7 +51,13 @@ export function App() {
         }}
       />
 
-      {activePage === 'gorevler' && <WeeklyTasks activeUserId={activeUserId} />}
+      {activePage === 'gorevler' && (
+        <WeeklyTasks
+          activeUserId={activeUserId}
+          assignments={assignments}
+          setAssignments={setAssignments}
+        />
+      )}
       {activePage === 'ev-isleri' && <ChoresList />}
       {activePage === 'tercihler' && <Preferences />}
       {activePage === 'takas' && <TaskSwap />}
