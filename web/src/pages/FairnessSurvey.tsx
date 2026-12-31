@@ -1,10 +1,13 @@
 import { useState } from 'react';
 
+// Etik kurul başvurusundaki ölçek (07 Veri Toplama Araçları, bölüm C).
+// İlk üç madde Lee ve Baykal (2017) çalışmasından uyarlandı, dördüncüsü projeye özgü.
+// İfadeler başvuru belgesiyle birebir aynı kalmalı.
 const QUESTIONS = [
-  '1. Görevler ev arkadaşlarım arasında adil dağıtıldı.',
-  '2. Bu haftaki iş yüküm benim için uygundu.',
-  '3. Ev arkadaşlarım sorumluluklarını yerine getirdi.',
-  '4. Genel olarak bu haftaki iş bölümünden memnunum.',
+  '1. Bana verilen ev işi dağılımı adildir.',
+  '2. Evdeki diğer kişilere verilen ev işi dağılımı adildir.',
+  '3. Evimiz için ortaya çıkan genel görev dağılımı sonucu adildir.',
+  '4. Bu haftaki görev dağılımı ev içindeki iş yükünü adil bir şekilde dengelemektedir.',
 ];
 
 export function FairnessSurvey() {
@@ -37,7 +40,9 @@ export function FairnessSurvey() {
         <section className="panel-card">
           <h2 className="panel-title">Bu haftayı değerlendir</h2>
           <p className="muted-meta" style={{ marginBottom: '1.25rem' }}>
-            1 = Kesinlikle katılmıyorum · 7 = Kesinlikle katılıyorum
+            Bu haftaki ev işi dağılımını düşünerek aşağıdaki ifadelere ne ölçüde katıldığınızı işaretleyiniz.
+            <br />
+            1 = Kesinlikle katılmıyorum · 4 = Ne katılıyorum ne katılmıyorum · 7 = Kesinlikle katılıyorum
           </p>
 
           <div className="form-stack">
@@ -61,11 +66,13 @@ export function FairnessSurvey() {
             ))}
 
             <label className="field-label">
-              <span>Eklemek istediklerin (isteğe bağlı)</span>
+              <span>
+                5. (İsteğe bağlı) Bu haftaki görev dağılımı, iş yükü dengesi veya görev takası deneyiminizle ilgili
+                eklemek istediğiniz düşünce ve önerileriniz nelerdir?
+              </span>
               <textarea
                 className="text-input textarea-input"
                 rows={3}
-                placeholder="Bu haftayı daha adil kılmak için ne değişebilirdi?"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
               />
@@ -75,7 +82,7 @@ export function FairnessSurvey() {
               <span className="muted-meta">
                 {submitted
                   ? '✓ Yanıtların takma kodla kaydedildi, teşekkürler!'
-                  : `${answeredCount} / ${QUESTIONS.length} soru yanıtlandı.`}
+                  : `${answeredCount} / ${QUESTIONS.length} puanlama yanıtlandı.`}
               </span>
               <button
                 type="button"
@@ -98,7 +105,7 @@ export function FairnessSurvey() {
               <div className="eyebrow">SON YANIT TARİHİ</div>
               <div className="row-title">18 Ekim Pazar · 23.59</div>
             </div>
-            <p className="muted-meta">Yanıtların, gelecek haftanın iş bölümünü iyileştirmeye yardımcı olur.</p>
+            <p className="muted-meta">Yanıtların görev dağıtımını etkilemez, yalnızca araştırma için kullanılır.</p>
           </section>
 
           <section className="panel-card">
