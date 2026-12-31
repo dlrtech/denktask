@@ -20,6 +20,7 @@ interface NavbarProps {
   onSelectPage: (page: PageId) => void;
   onChangeActiveUser: (id: number) => void;
   session: Session | null;
+  activeHouseholdName: string | null;
   onLogout: () => void;
 }
 
@@ -42,6 +43,7 @@ export function Navbar({
   onSelectPage,
   onChangeActiveUser,
   session,
+  activeHouseholdName,
   onLogout,
 }: NavbarProps) {
   // Giriş ve hane sayfaları gerçek oturumu, diğer sayfalar henüz örnek haneyi gösterir.
@@ -84,7 +86,7 @@ export function Navbar({
 
         <div className="household-meta">
           <div className="household-name">
-            {showsSession ? (session?.household?.name ?? 'Hoş geldin') : householdName}
+            {showsSession ? (activeHouseholdName ?? 'Hoş geldin') : householdName}
           </div>
           <div className="household-sub">
             {showsSession ? (

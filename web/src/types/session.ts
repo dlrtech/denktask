@@ -9,7 +9,6 @@ export interface User {
 export interface HouseholdMember {
   userId: number;
   name: string;
-  email: string;
   role: HouseholdRole;
 }
 
@@ -22,8 +21,8 @@ export interface Household {
 
 export interface Session {
   user: User;
-  /** Kullanıcı henüz bir haneye katılmadıysa null. */
-  household: Household | null;
+  /** Aktif üyelikler; kullanıcı henüz bir haneye katılmadıysa boş. */
+  households: Household[];
 }
 
 export interface LoginInput {

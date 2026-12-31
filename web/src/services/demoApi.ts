@@ -62,25 +62,21 @@ function toHousehold(state: DemoState, stored: StoredHousehold): Household {
     inviteCode: stored.inviteCode,
     members: stored.members.flatMap(({ userId, role }) => {
       const user = state.users.find((u) => u.id === userId);
-      return user ? [{ userId, role, name: user.name, email: user.email }] : [];
+      return user ? [{ userId, role, name: user.name }] : [];
     }),
   };
 }
 
-function householdOf(state: DemoState, userId: number) {
-  return state.households.find((h) => h.members.some((m) => m.userId === userId));
-}
-
 function toSession(state: DemoState, user: User): Session {
-  const stored = householdOf(state, user.id);
-  return { user, household: stored ? toHousehold(state, stored) : null };
+  const households = state.households
+    .filter((h) => h.members.some((m) => m.userId === user.id))
+    .map((h) => toHousehold(state, h));
+  return { user, households };
 }
 
-/** Giriş yapmış ve henüz hanesi olmayan kullanıcı; sunucudan beklenen 401 ve 409 kuralları. */
-function requireUserWithoutHousehold(state: DemoState): User {
+function requireUser(state: DemoState): User {
   const user = state.users.find((u) => u.id === state.currentUserId);
   if (!user) throw new ApiError(401);
-  if (householdOf(state, user.id)) throw new ApiError(409);
   return user;
 }
 
@@ -131,7 +127,7 @@ export const demoApi: Api = {
 
   async createHousehold(name) {
     const state = load();
-    const user = requireUserWithoutHousehold(state);
+    const user = requireUser(state);
     const stored: StoredHousehold = {
       id: state.households.length + 1,
       name,
@@ -145,9 +141,10 @@ export const demoApi: Api = {
 
   async joinHousehold(inviteCode) {
     const state = load();
-    const user = requireUserWithoutHousehold(state);
+    const user = requireUser(state);
     const stored = state.households.find((h) => h.inviteCode === inviteCode);
     if (!stored) throw new ApiError(404);
+    if (stored.members.some((m) => m.userId === user.id)) throw new ApiError(409);
     stored.members.push({ userId: user.id, role: 'MEMBER' });
     save(state);
     return toHousehold(state, stored);

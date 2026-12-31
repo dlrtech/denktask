@@ -42,10 +42,10 @@ export function App() {
         onSelectPage={setActivePage}
         onChangeActiveUser={setActiveUserId}
         session={store.session}
+        activeHouseholdName={store.activeHousehold?.name ?? null}
         onLogout={() => {
           setActivePage('giris');
-          // Başarısız olursa oturum açık kalır; Giriş sayfası durumu gösterir.
-          store.logout().catch(() => undefined);
+          void store.logout();
         }}
       />
 
@@ -68,7 +68,7 @@ export function App() {
           <span>DenkTask · Birlikte yaşamanın dengesi</span>
           <span>
             {activePage === 'giris' || activePage === 'hane'
-              ? (store.session?.household?.name ?? 'DenkTask')
+              ? (store.activeHousehold?.name ?? 'DenkTask')
               : initialData.householdName} &nbsp;/&nbsp;{' '}
             {PAGE_NUMBERS[activePage]}
           </span>

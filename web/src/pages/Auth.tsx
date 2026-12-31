@@ -94,7 +94,13 @@ export function Auth({ store, onSuccess }: AuthProps) {
               <p className="muted-meta" style={{ marginBottom: '1.1rem' }}>
                 {store.session.user.name} olarak giriş yaptın.
               </p>
-              <button type="button" className="btn-solid" onClick={onSuccess}>Hane sayfasına git</button>
+              {store.logoutError && (
+                <p className="form-error" role="alert" style={{ marginBottom: '1.1rem' }}>{store.logoutError}</p>
+              )}
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <button type="button" className="btn-solid" onClick={onSuccess}>Hane sayfasına git</button>
+                <button type="button" className="pill-btn" onClick={() => void store.logout()}>Çıkış yap</button>
+              </div>
             </>
           ) : (
             <>
